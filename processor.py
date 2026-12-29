@@ -2,6 +2,7 @@ from sys import argv
 from pathlib import Path
 import os
 import json
+from scraper import scrape
 
 
 INPUT_DIR = "input_data" # files in this directory are read for input data
@@ -39,6 +40,12 @@ def process(infile, output):
         print(f"Error: {e}")
 
 
+def check_input(input_files):
+    for f in input_files:
+        if "names" not in f: continue
+        return True
+
+
 def main():
     filedir = os.path.dirname(__file__)
     indir = os.path.join(filedir, INPUT_DIR)
@@ -50,21 +57,17 @@ def main():
     # check for valid gender argument
     if len(argv) > 1:
         if argv[1] not in ["m", "f"]:
-            print("Please select a valid gender (m or f) or leave the argument blank")
+            print("Please select a valid gender (m or f) or leave the argument blank for unisex names.")
             return
         else: gendarg = argv[1]
 
     input_files = os.listdir(indir)
 
     # check for valid existing input files
-    names_exists = False
-    for f in input_files:
-        if "names" not in f:continue
-        names_exists = True
-        break
-    if not names_exists:
-        print("No name data files found in the input_data/ directory")
-        return
+    if not check_input(input_files):
+        scrape()
+        input_files = os.listdir(indir)
+        if not check_input(input_files): return
 
     for entry in input_files:
 

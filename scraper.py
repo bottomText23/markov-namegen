@@ -55,7 +55,7 @@ def scrape():
                         ensure_ascii=False
                     )
                 )
-        else: print(f"no data for {demonym} names found")
+        else: print(f"No data for '{demonym}' names found: {url}")
 
     except Exception as e:
         print(f"Error: {e}")

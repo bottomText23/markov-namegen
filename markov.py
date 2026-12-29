@@ -2,6 +2,7 @@ import os
 import json
 from pathlib import Path
 from random import choice
+from processor import main as process
 
 
 INPUT_DATA = "input_data" # files in this directory are read for input data
@@ -45,30 +46,40 @@ def markov(infile, output):
     except Exception as e: print(f"Error: {e}")
 
 
-def main():
-    filedir = os.path.dirname(__file__)
-    indir = os.path.join(filedir, INPUT_DATA)
-    processed_count = 0
-    output = []
-
-    input_files = os.listdir(indir)
-
+def check_input(input_files, indir):
     # check for valid existing input files
-    processed_exists = False
+    infile = None
+    processed_count = 0
     for f in input_files:
         if "processed" not in f: continue
-        processed_exists = True
         processed_count += 1
 
         if processed_count > 1:
-            print("Please use only one processed data file as input")
+            print("Please use only one processed-data file as input.")
             return
         
         infile = Path(os.path.join(indir, f))
 
-    if not processed_exists:
-        print("No processed data files found in the input_data/ directory")
-        return
+    return infile
+
+
+def main():
+    filedir = os.path.dirname(__file__)
+    indir = os.path.join(filedir, INPUT_DATA)
+    output = []
+
+    input_files = os.listdir(indir)
+
+    infile = check_input(input_files, indir)
+
+    if not infile:
+        process()
+
+        input_files = os.listdir(indir)
+        infile = check_input(input_files, indir)
+
+        if not infile: return
+
 
     output = markov(infile, output)
     for name in output:
